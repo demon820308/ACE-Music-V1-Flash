@@ -225,6 +225,7 @@ function showAudio(state, position, frontier) {
   buffering("audio",state);
   if (state==="playing") mark("audio_first_render");
   if (state==="playing" && active) hearing(active.id);
+  window.dispatchEvent(new CustomEvent("studio:audio",{detail:{position,frontier,state}}));
 }
 
 function showScore(state, position, frontier) {
@@ -334,7 +335,7 @@ function setupNativePlayback() {
     request = current;
     status.textContent = t("player.preparing");
     try {
-      const response = await fetch(`/api/sessions/${active.id}/mp3`, {signal:current.signal});
+      const response = await fetch(`/api/studio/audio/${active.id}/mp3`, {signal:current.signal});
       if (!response.ok) throw new Error(t("error.request", {status:response.status}));
       const blob = await response.blob();
       if (current.signal.aborted) return;
@@ -701,6 +702,75 @@ async function readPcm(version, token, start, end, mix) {
   try {
     return new Float32Array(await request);
   } finally {
+    reads.delete(request);
+  }
+}
+
+async function decodeTo48kStereo(context, arrayBuffer) {
+  let audioBuf = await context.decodeAudioData(arrayBuffer);
+  if (audioBuf.sampleRate !== 48000) {
+    const offline = new OfflineAudioContext(2, Math.max(1, Math.round(audioBuf.duration * 48000)), 48000);
+    const src = offline.createBufferSource();
+    src.buffer = audioBuf;
+    src.connect(offline.destination);
+    src.start(0);
+    audioBuf = await offline.startRendering();
+  }
+  const left = audioBuf.getChannelData(0);
+  const right = audioBuf.numberOfChannels > 1 ? audioBuf.getChannelData(1) : left;
+  const pcm = new Float32Array(left.length * 2);
+  for (let i = 0; i < left.length; i++) {
+    pcm[i * 2] = left[i];
+    pcm[i * 2 + 1] = right[i];
+  }
+  return { pcm, frames: left.length };
+}
+
+// Replay finished songs from cached MP3 or direct audio.f32 instead of 10s /pcm slices.
+async function loadCachedAudio(version, token) {
+  const { id } = version;
+  if (pendingDeletes.has(id)) await pendingDeletes.get(id);
+  if (token !== epoch) return;
+
+  const reads = version.pcmReads ??= new Set();
+  const controller = new AbortController();
+  let contentType = "";
+  const request = fetch(`/api/studio/audio/${id}/playback`, { signal: controller.signal })
+    .then((res) => {
+      notePageVersion(res);
+      if (!res.ok) throw new Error(t("error.request", { status: res.status }));
+      contentType = res.headers.get("Content-Type") || "";
+      return res.arrayBuffer();
+    });
+  reads.add(request);
+  try {
+    const buf = await request;
+    if (token !== epoch) return;
+    await player.initialize();
+    if (token !== epoch) return;
+    let pcm, frames;
+    if (contentType.startsWith("audio/")) {
+      ({ pcm, frames } = await decodeTo48kStereo(player.context, buf));
+    } else {
+      pcm = new Float32Array(buf);
+      frames = Math.floor(pcm.length / 2);
+      if (pcm.length !== frames * 2) pcm = pcm.subarray(0, frames * 2);
+      for (let i = 0; i < pcm.length; i++) {
+        if (!(pcm[i] >= -32 && pcm[i] <= 32)) pcm[i] = 0;
+      }
+    }
+    if (token !== epoch || !frames) return;
+    player.append(0, frames, pcm);
+    player.finish();
+    showAudio(player.state, player.position, player.frontier);
+    if (autoplay) startPlayback(token);
+  } catch (e) {
+    if (token === epoch && e?.name !== "AbortError") {
+      // Fallback to /pcm event replay if cached audio is unavailable.
+      watch(version, ++epoch, 0, true, false);
+    }
+  } finally {
+    controller.abort();
     reads.delete(request);
   }
 }
@@ -1371,17 +1441,17 @@ function startPlayback(token) {
 
 // While catching up, the page follows the server's current status. Old status
 // events still finish the audio stream, but must not change the controls.
-async function consume(event, version, token, replay=false) {
+async function consume(event, version, token, replay=false, skipAudio=false) {
   if (event.event==="status") {
     if(!replay) {
       version.status=event.status;
       changeState(event.status);
     }
     // A song that ended or paused before its first window was complete plays what it has.
-    if (autoplay&&event.status!=="running"&&player.frontier>0) startPlayback(token);
+    if (!skipAudio && autoplay&&event.status!=="running"&&player.frontier>0) startPlayback(token);
     if (event.status==="complete"||event.status==="stopped") {
       if(version.options?.upload) showUploadMetadata(version,rawABC,event.samples/48000);
-      player.finish();
+      if (!skipAudio) player.finish();
       // The finished song gets its final cover, drawn from its audio.
       api(`/api/sessions/${version.id}`).then((response)=>response.json()).then((saved)=>{
         version.song=saved.song;
@@ -1466,7 +1536,7 @@ async function consume(event, version, token, replay=false) {
       showAudio(player.state,player.position,player.frontier);
     }
   }
-  if (event.event==="audio") {
+  if (event.event==="audio" && !skipAudio) {
     for(let start=Math.max(event.start,Math.round(player.frontier*48000));start<event.end;start+=480000) {
       const end=Math.min(start+480000,event.end);
       const values = await readPcm(version, token, start, end, version.mix);
@@ -1481,7 +1551,7 @@ async function consume(event, version, token, replay=false) {
   }
 }
 
-async function watch(version, token, cursor=0, replay=false) {
+async function watch(version, token, cursor=0, replay=false, skipAudio=false) {
   try {
     while(token===epoch) {
       const data=await (await api(`/api/sessions/${version.id}/events?since=${cursor}&progress=1`)).json();
@@ -1489,7 +1559,7 @@ async function watch(version, token, cursor=0, replay=false) {
       // A different client can resume the song while we download its history.
       if(replay && version.status!==data.status) changeState(data.status);
       for(const event of data.events) {
-        await consume(event,version,token,replay);
+        await consume(event,version,token,replay,skipAudio);
         if(token!==epoch) return;
         cursor=event.seq;
         version.cursor=cursor;
@@ -1510,7 +1580,7 @@ async function watch(version, token, cursor=0, replay=false) {
   } catch(e) {
     if (token===epoch) {
       error(t("error.reconnect",{message:serverText(e.message)}));
-      setTimeout(()=>{if(token===epoch) watch(version,token,cursor,replay);},1100);
+      setTimeout(()=>{if(token===epoch) watch(version,token,cursor,replay,skipAudio);},1100);
     }
   }
 }
@@ -1522,7 +1592,10 @@ function openVersion(version, fresh=false) {
   version.cursor=0;
   version.mix=["complete","stopped"].includes(version.status) ? "track" : "preview";
   displayVersion(version,fresh);
-  watch(version,epoch,0,SETTLED.includes(version.status));
+  const settled=SETTLED.includes(version.status);
+  const cached=!fresh && ["complete","stopped"].includes(version.status) && !planOnly(version);
+  if (cached) loadCachedAudio(version,epoch);
+  watch(version,epoch,0,settled,cached);
 }
 
 // Opening a song and clearing a deleted song both retire the old player and event stream.
@@ -1573,6 +1646,7 @@ function displayVersion(version, fresh=false) {
   $("reuse-inputs").disabled=!version;
   $("export-inputs").disabled=!version||planOnly(version);
   if(planOnly(version)) $("reuse-inputs").disabled=true;
+  window.dispatchEvent(new CustomEvent("studio:session",{detail:version||null}));
 }
 
 async function control(action, payload={}) {
@@ -1754,7 +1828,10 @@ $("file").onchange=async(e)=>{
     const file=e.target.files[0];
     if(!file) return;
     if(file.size>2_000_000) throw new Error(t("score.too_large"));
-    score.update(await file.text(),true,true);
+    const abc = /\.(mid|midi|xml|musicxml|mxl)$/i.test(file.name) && window.studioImportScoreFile
+      ? await window.studioImportScoreFile(file)
+      : await file.text();
+    score.update(abc,true,true);
     if(!score.model) throw new Error(t("score.unparsed"));
     document.querySelector(".tabs [data-view=roll]").click();
   } catch(err) { error(err.message); }
@@ -2464,7 +2541,8 @@ try {
 // Download format: FLAC unless the listener picked another one before.
 function setDownloadFormat(format){
   $("download-format").value=format;
-  if ($("download").dataset.session) $("download").href=`/api/sessions/${$("download").dataset.session}/${format}`;
+  const sid=$("download").dataset.session;
+  if (sid) $("download").href=(format==="ogg"||format==="m4a")?`/api/studio/audio/${sid}/${format}`:`/api/sessions/${sid}/${format}`;
 }
 $("download-format").addEventListener("change",(event)=>{
   try { localStorage.setItem("download-format",event.target.value); } catch (error) {}
@@ -2473,8 +2551,10 @@ $("download-format").addEventListener("change",(event)=>{
 {
   let saved=null;
   try { saved=localStorage.getItem("download-format"); } catch (error) {}
-  setDownloadFormat(["flac","mp3","wav"].includes(saved) ? saved : "flac");
+  setDownloadFormat(["flac","mp3","wav","ogg","m4a"].includes(saved) ? saved : "flac");
 }
+window.studioSeekAudio=(seconds)=>player.seek(seconds);
+window.studioPauseAudio=()=>player.pause();
 
 // The musical score panel can fill the window; the piano roll redraws itself when its size changes.
 // The panel is enlarged with a class, so it works where the browser refuses native full screen

@@ -182,7 +182,15 @@ const launcherTranslations = {
     "error.no_gpu.windows": "nvidia-smi が応答せず、ディスプレイアダプターに AMD のものもありません",
     "error.no_gpu.linux": "nvidia-smi が応答せず、/sys/class/drm にも AMD のカードがありません",
     "error.verify": "Python 環境の確認に失敗しました: {detail}",
-    "error.cause": "{message}: {cause}"
+    "error.cause": "{message}: {cause}",
+    "studio.probe_net": "ネットワーク診断",
+    "studio.clean_cache": "キャッシュ削除",
+    "studio.export_diag": "診断情報を出力",
+    "studio.probing": "GitHub / HuggingFace / HF Mirror / ModelScope を確認中...",
+    "studio.probe_rec": "推奨: {source}",
+    "studio.cleaning": "uv/tmp キャッシュを削除中...",
+    "studio.cleaned": "{gb} GB を解放しました（{count} ディレクトリ）",
+    "studio.diag_saved": "診断情報を保存しました: {path}"
   },
   "ko": {
     "step.computer": "이 컴퓨터",
@@ -365,7 +373,15 @@ const launcherTranslations = {
     "error.no_gpu.windows": "nvidia-smi가 응답하지 않았고 디스플레이 어댑터에도 AMD 어댑터가 없습니다",
     "error.no_gpu.linux": "nvidia-smi가 응답하지 않았고 /sys/class/drm에도 AMD 카드가 없습니다",
     "error.verify": "Python 환경 확인에 실패했습니다: {detail}",
-    "error.cause": "{message}: {cause}"
+    "error.cause": "{message}: {cause}",
+    "studio.probe_net": "네트워크 점검",
+    "studio.clean_cache": "캐시 정리",
+    "studio.export_diag": "진단 내보내기",
+    "studio.probing": "GitHub / HuggingFace / HF Mirror / ModelScope 확인 중...",
+    "studio.probe_rec": "권장: {source}",
+    "studio.cleaning": "uv/tmp 캐시 정리 중...",
+    "studio.cleaned": "{gb} GB 확보됨 ({count}개 디렉터리)",
+    "studio.diag_saved": "진단 파일 저장됨: {path}"
   },
   "es": {
     "step.computer": "Este equipo",
@@ -548,7 +564,15 @@ const launcherTranslations = {
     "error.no_gpu.windows": "nvidia-smi no respondió y no hay ningún adaptador AMD entre los adaptadores de pantalla",
     "error.no_gpu.linux": "nvidia-smi no respondió y no hay ninguna tarjeta AMD en /sys/class/drm",
     "error.verify": "Falló la verificación del entorno de Python: {detail}",
-    "error.cause": "{message}: {cause}"
+    "error.cause": "{message}: {cause}",
+    "studio.probe_net": "Probar red",
+    "studio.clean_cache": "Limpiar caché",
+    "studio.export_diag": "Exportar diagnóstico",
+    "studio.probing": "Probando GitHub / HuggingFace / HF Mirror / ModelScope...",
+    "studio.probe_rec": "Recomendado: {source}",
+    "studio.cleaning": "Limpiando caché de uv/tmp...",
+    "studio.cleaned": "Liberados {gb} GB ({count} carpetas)",
+    "studio.diag_saved": "Diagnóstico guardado: {path}"
   },
   "fr": {
     "step.computer": "Cet ordinateur",
@@ -731,7 +755,15 @@ const launcherTranslations = {
     "error.no_gpu.windows": "nvidia-smi n'a pas répondu et aucun adaptateur AMD ne figure parmi les cartes graphiques",
     "error.no_gpu.linux": "nvidia-smi n'a pas répondu et aucune carte AMD ne figure dans /sys/class/drm",
     "error.verify": "La vérification de l'environnement Python a échoué : {detail}",
-    "error.cause": "{message} : {cause}"
+    "error.cause": "{message} : {cause}",
+    "studio.probe_net": "Tester le réseau",
+    "studio.clean_cache": "Vider le cache",
+    "studio.export_diag": "Exporter le diagnostic",
+    "studio.probing": "Test de GitHub / HuggingFace / HF Mirror / ModelScope...",
+    "studio.probe_rec": "Recommandé : {source}",
+    "studio.cleaning": "Nettoyage du cache uv/tmp...",
+    "studio.cleaned": "{gb} Go libérés ({count} dossiers)",
+    "studio.diag_saved": "Diagnostic enregistré : {path}"
   },
   "pt-BR": {
     "step.computer": "Este computador",
@@ -914,7 +946,15 @@ const launcherTranslations = {
     "error.no_gpu.windows": "o nvidia-smi não respondeu e não há nenhum adaptador AMD entre os adaptadores de vídeo",
     "error.no_gpu.linux": "o nvidia-smi não respondeu e não há nenhuma placa AMD em /sys/class/drm",
     "error.verify": "A verificação do ambiente Python falhou: {detail}",
-    "error.cause": "{message}: {cause}"
+    "error.cause": "{message}: {cause}",
+    "studio.probe_net": "Testar rede",
+    "studio.clean_cache": "Limpar cache",
+    "studio.export_diag": "Exportar diagnóstico",
+    "studio.probing": "Testando GitHub / HuggingFace / HF Mirror / ModelScope...",
+    "studio.probe_rec": "Recomendado: {source}",
+    "studio.cleaning": "Limpando cache uv/tmp...",
+    "studio.cleaned": "Liberados {gb} GB ({count} pastas)",
+    "studio.diag_saved": "Diagnóstico salvo: {path}"
   },
   "ru": {
     "step.computer": "Этот компьютер",
@@ -1097,7 +1137,15 @@ const launcherTranslations = {
     "error.no_gpu.windows": "nvidia-smi не ответил, а среди видеоадаптеров нет AMD",
     "error.no_gpu.linux": "nvidia-smi не ответил, а в /sys/class/drm нет карты AMD",
     "error.verify": "Не удалось проверить окружение Python: {detail}",
-    "error.cause": "{message}: {cause}"
+    "error.cause": "{message}: {cause}",
+    "studio.probe_net": "Проверить сеть",
+    "studio.clean_cache": "Очистить кэш",
+    "studio.export_diag": "Экспорт диагностики",
+    "studio.probing": "Проверка GitHub / HuggingFace / HF Mirror / ModelScope...",
+    "studio.probe_rec": "Рекомендуется: {source}",
+    "studio.cleaning": "Очистка кэша uv/tmp...",
+    "studio.cleaned": "Освобождено {gb} ГБ ({count} папок)",
+    "studio.diag_saved": "Диагностика сохранена: {path}"
   },
   "ar": {
     "step.computer": "هذا الحاسوب",
@@ -1280,7 +1328,15 @@ const launcherTranslations = {
     "error.no_gpu.windows": "لم يستجب nvidia-smi، ولا يوجد محوّل AMD بين محوّلات العرض",
     "error.no_gpu.linux": "لم يستجب nvidia-smi، ولا توجد بطاقة AMD في /sys/class/drm",
     "error.verify": "فشل التحقق من بيئة Python: {detail}",
-    "error.cause": "{message}: {cause}"
+    "error.cause": "{message}: {cause}",
+    "studio.probe_net": "فحص الشبكة",
+    "studio.clean_cache": "تنظيف الذاكرة المؤقتة",
+    "studio.export_diag": "تصدير التشخيص",
+    "studio.probing": "جارٍ فحص GitHub / HuggingFace / HF Mirror / ModelScope...",
+    "studio.probe_rec": "الموصى به: {source}",
+    "studio.cleaning": "جارٍ تنظيف ذاكرة uv/tmp المؤقتة...",
+    "studio.cleaned": "تم تحرير {gb} غيغابايت ({count} مجلدات)",
+    "studio.diag_saved": "تم حفظ التشخيص: {path}"
   },
   "hi": {
     "step.computer": "यह कंप्यूटर",
@@ -1463,6 +1519,14 @@ const launcherTranslations = {
     "error.no_gpu.windows": "nvidia-smi ने जवाब नहीं दिया और डिस्प्ले एडैप्टर में कोई AMD एडैप्टर नहीं है",
     "error.no_gpu.linux": "nvidia-smi ने जवाब नहीं दिया और /sys/class/drm में कोई AMD कार्ड नहीं है",
     "error.verify": "Python एनवायरनमेंट की जाँच विफल हुई: {detail}",
-    "error.cause": "{message}: {cause}"
+    "error.cause": "{message}: {cause}",
+    "studio.probe_net": "नेटवर्क जाँचें",
+    "studio.clean_cache": "कैश साफ़ करें",
+    "studio.export_diag": "निदान निर्यात करें",
+    "studio.probing": "GitHub / HuggingFace / HF Mirror / ModelScope जाँचा जा रहा है...",
+    "studio.probe_rec": "अनुशंसित: {source}",
+    "studio.cleaning": "uv/tmp कैश साफ़ किया जा रहा है...",
+    "studio.cleaned": "{gb} GB मुक्त किया गया ({count} फ़ोल्डर)",
+    "studio.diag_saved": "निदान सहेजा गया: {path}"
   }
 };

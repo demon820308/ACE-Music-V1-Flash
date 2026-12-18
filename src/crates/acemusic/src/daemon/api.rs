@@ -29,6 +29,7 @@ pub(super) struct Reply {
     pub(super) file: Option<PathBuf>,
     pub(super) remove: bool,
     pub(super) download: Option<String>,
+    pub(super) extra_headers: Vec<(String, String)>,
 }
 impl Reply {
     /// Preserve BaseHTTPRequestHandler.send_error for routes outside the JSON API.
@@ -47,6 +48,7 @@ impl Reply {
             file: None,
             remove: false,
             download: None,
+            extra_headers: vec![],
         }
     }
 
@@ -58,6 +60,7 @@ impl Reply {
             file: None,
             remove: false,
             download: None,
+            extra_headers: vec![],
         })
     }
     pub(super) fn file(path: PathBuf, media: &str, remove: bool) -> Self {
@@ -68,6 +71,7 @@ impl Reply {
             file: Some(path),
             remove,
             download: None,
+            extra_headers: vec![],
         }
     }
     pub(super) async fn response(self) -> Response {
@@ -99,6 +103,9 @@ impl Reply {
             .header("X-Page-Version", page_version());
         if let Some(download) = self.download {
             response = response.header("Content-Disposition", download);
+        }
+        for (k, v) in self.extra_headers {
+            response = response.header(k.as_str(), v.as_str());
         }
         response.body(body).unwrap()
     }
@@ -175,8 +182,10 @@ async fn handler(State(app): State<Arc<App>>, request: Request) -> Response {
     } else {
         None
     };
-    let limit = if path == "/api/library/upload" {
+    let limit = if path == "/api/library/upload" || path == "/api/studio/loras/import" {
         300_000_000
+    } else if path == "/api/studio/extract-mxl" || path.starts_with("/api/studio/llm/") {
+        16_000_000
     } else if path.ends_with("/cover") {
         // The cover route takes images of any size.
         usize::MAX
@@ -279,12 +288,17 @@ fn dispatch(
             file: None,
             remove: false,
             download: None,
+            extra_headers: vec![],
         });
     }
     if !matches!(method, "GET" | "POST") {
         bail!("Not found");
     }
-    let data = if method == "POST" && !path.ends_with("/cover") && path != "/api/library/upload" {
+    let data = if method == "POST"
+        && !path.ends_with("/cover")
+        && path != "/api/library/upload"
+        && path != "/api/studio/loras/import"
+    {
         if body.is_empty() {
             json!({})
         } else {
@@ -293,6 +307,9 @@ fn dispatch(
     } else {
         json!({})
     };
+    if let Some(reply) = super::studio::dispatch(app, method, path, &query, &headers, body, &data)? {
+        return Ok(reply);
+    }
     let header = |name| {
         headers
             .get(name)
@@ -363,6 +380,7 @@ fn dispatch(
                     "attachment; filename=\"acemusic-profile-{}.md\"",
                     report["id"].as_str().unwrap_or("latest")
                 )),
+                extra_headers: vec![],
             });
         }
         ("POST", "/api/profile/stop") => app

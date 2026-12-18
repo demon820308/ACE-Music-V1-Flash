@@ -185,7 +185,15 @@ const STRINGS = {
     "error.no_gpu.windows": "nvidia-smi did not answer and no AMD adapter is among the display adapters",
     "error.no_gpu.linux": "nvidia-smi did not answer and no AMD card is in /sys/class/drm",
     "error.verify": "Checking the Python environment failed: {detail}",
-    "error.cause": "{message}: {cause}"
+    "error.cause": "{message}: {cause}",
+    "studio.probe_net": "Probe Network",
+    "studio.clean_cache": "Clean Cache",
+    "studio.export_diag": "Export Diagnostics",
+    "studio.probing": "Probing GitHub / HuggingFace / HF Mirror / ModelScope...",
+    "studio.probe_rec": "Recommended: {source}",
+    "studio.cleaning": "Cleaning uv/tmp cache...",
+    "studio.cleaned": "Freed {gb} GB ({count} dirs)",
+    "studio.diag_saved": "Diagnostics saved: {path}"
   },
   zh: {
     "step.computer": "这台电脑",
@@ -372,6 +380,14 @@ const STRINGS = {
     "error.no_gpu.windows": "nvidia-smi 没有响应，显示适配器里也没有 AMD 显卡",
     "error.no_gpu.linux": "nvidia-smi 没有响应，/sys/class/drm 里也没有 AMD 显卡",
     "error.verify": "Python 环境验证失败：{detail}",
-    "error.cause": "{message}：{cause}"
+    "error.cause": "{message}：{cause}",
+    "studio.probe_net": "网络探测",
+    "studio.clean_cache": "清理缓存",
+    "studio.export_diag": "导出诊断",
+    "studio.probing": "正在探测 GitHub / HuggingFace / HF Mirror / ModelScope...",
+    "studio.probe_rec": "推荐源：{source}",
+    "studio.cleaning": "正在清理 uv/tmp 缓存...",
+    "studio.cleaned": "已释放 {gb} GB（{count} 个目录）",
+    "studio.diag_saved": "诊断报告已保存：{path}"
   }
 };

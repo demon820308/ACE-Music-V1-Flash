@@ -185,7 +185,7 @@ summary::-webkit-details-marker { display:none }
 #installed-models .yue-mark { background:#fff0e1; padding:3px }
 #switch-notice:not(:empty),#switch-status:not(:empty) { margin-top:8px }
 #model-details { margin:0 0 10px; color:var(--dim); font-size:13px; overflow-wrap:anywhere }
-form { display:grid; gap:18px }
+form { display:grid; grid-template-columns:minmax(0,1fr); gap:18px }
 .fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
 .switches { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 14px }
 #yue2-plan { min-width:0; border:0; margin:0 }

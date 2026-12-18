@@ -1,7 +1,7 @@
 //! The web page's files, compiled into the program, and a version that changes when any of them does.
 
 /// Every file `static_file` serves.
-const STATIC_PATHS: [&str; 23] = [
+const STATIC_PATHS: [&str; 28] = [
     "/",
     "/app.js",
     "/stage-timeline.js",
@@ -15,6 +15,11 @@ const STATIC_PATHS: [&str; 23] = [
     "/player.js",
     "/worklet.js",
     "/style.css",
+    "/studio.css",
+    "/core.js",
+    "/melody-editor.js",
+    "/score-import.js",
+    "/studio-bridge.js",
     "/examples.json",
     "/step-examples.json",
     "/step-examples.LICENSE",
@@ -101,6 +106,26 @@ pub(super) fn static_file(path: &str) -> Option<(&'static str, &'static [u8])> {
         "/style.css" => (
             "text/css; charset=utf-8",
             include_bytes!("../../../../web/style.css"),
+        ),
+        "/studio.css" => (
+            "text/css; charset=utf-8",
+            include_bytes!("../../../../web/studio.css"),
+        ),
+        "/core.js" => (
+            "text/javascript; charset=utf-8",
+            include_bytes!("../../../../web/core.js"),
+        ),
+        "/melody-editor.js" => (
+            "text/javascript; charset=utf-8",
+            include_bytes!("../../../../web/melody-editor.js"),
+        ),
+        "/score-import.js" => (
+            "text/javascript; charset=utf-8",
+            include_bytes!("../../../../web/score-import.js"),
+        ),
+        "/studio-bridge.js" => (
+            "text/javascript; charset=utf-8",
+            include_bytes!("../../../../web/studio-bridge.js"),
         ),
         "/examples.json" => (
             "application/json; charset=utf-8",

@@ -22,6 +22,8 @@ dependencies = [
     # The lyrics' language for the DiT when the plan has none (BSD). 0.4 renamed the
     # constructor used here and no longer knows every training language code.
     "py3langid>=0.3,<0.4",
+    # Studio forced lyrics alignment (MMS_FA + Mandarin pinyin).
+    "pypinyin>=0.53,<1",
 ]
 
 [project.optional-dependencies]

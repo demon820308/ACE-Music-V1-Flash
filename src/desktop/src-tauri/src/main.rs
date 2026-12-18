@@ -7,6 +7,7 @@ mod download;
 mod launch;
 mod menu_text;
 mod models;
+mod studio_ops;
 mod update;
 
 use launch::{Launcher, Progress};
@@ -331,6 +332,27 @@ fn apply_setup(
     Ok(())
 }
 
+#[tauri::command]
+fn probe_network(window: tauri::WebviewWindow) -> Result<studio_ops::NetworkProbeReport, String> {
+    require_launcher(&window)?;
+    Ok(studio_ops::probe_network())
+}
+
+#[tauri::command]
+fn clean_cache(window: tauri::WebviewWindow) -> Result<studio_ops::CacheCleanReport, String> {
+    require_launcher(&window)?;
+    Ok(studio_ops::clean_cache())
+}
+
+#[tauri::command]
+fn export_diagnostics(
+    window: tauri::WebviewWindow,
+    path: String,
+) -> Result<serde_json::Value, String> {
+    require_launcher(&window)?;
+    studio_ops::export_diagnostics(std::path::Path::new(&path)).map_err(|e| e.to_string())
+}
+
 /// App-defined commands also check the caller, independently of plugin permissions.
 /// The HTTP music page keeps using its existing API and has no setup/native bridge.
 fn require_launcher(window: &tauri::WebviewWindow) -> Result<(), String> {
@@ -384,7 +406,10 @@ fn main() {
             models_offer,
             download_models,
             download_status,
-            stop_download
+            stop_download,
+            probe_network,
+            clean_cache,
+            export_diagnostics
         ])
         .setup(|app| {
             let launcher = Arc::new(Launcher::new()?);

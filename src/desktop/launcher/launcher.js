@@ -1007,6 +1007,41 @@ $('begin').addEventListener('click', () =>
 $('retry').addEventListener('click', () => begin('begin_setup'));
 $('change').addEventListener('click', () => showWizard().catch((error) => showError(String(error))));
 
+const opsStatus = $('studio-ops-status');
+$('studio-probe-net')?.addEventListener('click', async () => {
+  opsStatus.textContent = t('studio.probing');
+  try {
+    const res = await invoke('probe_network');
+    const summary = res.targets.map((item) => `${item.name}: ${item.ok ? `${item.latency_ms}ms` : 'ERR'}`).join(' · ');
+    const rec = t('studio.probe_rec', { source: res.recommended_source });
+    opsStatus.textContent = `${summary} → ${rec}${res.recommended_hf_endpoint ? ` (${res.recommended_hf_endpoint})` : ''}`;
+  } catch (err) {
+    opsStatus.textContent = String(err);
+  }
+});
+$('studio-clean-cache')?.addEventListener('click', async () => {
+  opsStatus.textContent = t('studio.cleaning');
+  try {
+    const res = await invoke('clean_cache');
+    const gb = (res.freed_bytes / (1024 * 1024 * 1024)).toFixed(2);
+    opsStatus.textContent = t('studio.cleaned', { gb, count: res.removed_paths.length });
+  } catch (err) {
+    opsStatus.textContent = String(err);
+  }
+});
+$('studio-export-diag')?.addEventListener('click', async () => {
+  try {
+    const folder = await invoke('pick_folder');
+    if (!folder) return;
+    const sep = folder.includes('\\') ? '\\' : '/';
+    const out = `${folder}${sep}acemusic-diagnostics-${Date.now()}.json`;
+    const res = await invoke('export_diagnostics', { path: out });
+    opsStatus.textContent = t('studio.diag_saved', { path: res.path });
+  } catch (err) {
+    opsStatus.textContent = String(err);
+  }
+});
+
 // The steps are shown the first time, and whenever the menu asks for them ("#setup").
 // Afterwards, and when a service is already running, the page goes straight to it.
 applyLanguage();
